@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenomeList — T2T Vertebrate Demonlist</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --header: #1d2129;
+      --accent: #0077ff;
+      --text: #1c1e21;
+      --muted: #606770;
+      --border: #dfe3e8;
+      --pending: #f59e0b;
+      --badge-bg: #f1f5f9;
+      --banner-bg: #e8f2ff;
+      --banner-text: #1e3a8a;
+      --thumb-bg: #e2e8f0;
+    }
+    body.dark {
+      --bg: #0f1115;
+      --card: #181b20;
+      --header: #090a0d;
+      --accent: #3b82f6;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a2f3a;
+      --pending: #fbbf24;
+      --badge-bg: #232832;
+      --banner-bg: #172554;
+      --banner-text: #bfdbfe;
+      --thumb-bg: #232832;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; transition: background 0.2s, color 0.2s; }
+    header {
+      background: var(--header);
+      color: #fff;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    header h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
+    header .sub { font-size: 0.85rem; color: #a0aec0; }
+    .header-right { display: flex; align-items: center; gap: 0.8rem; }
+    .theme-btn {
+      background: #2d333f;
+      color: #fff;
+      border: 1px solid #4a5568;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .theme-btn:hover { background: #3f4756; }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--card);
+      padding: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.55rem 1.1rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .container { max-width: 860px; margin: 1.5rem auto; padding: 0 1rem; }
+    .controls { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .global-check {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--card);
+      padding: 0.6rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .info-banner {
+      background: var(--banner-bg);
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      color: var(--banner-text);
+    }
+    .list { display: flex; flex-direction: column; gap: 0.65rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      gap: 0.8rem;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .card-left { display: flex; align-items: center; gap: 0.9rem; }
+    .rank {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 44px;
+    }
+    .rank.pending-rank { color: var(--pending); font-size: 0.85rem; }
+    .thumb-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--thumb-bg);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fallback-initials {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .names h2 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .names p { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+    .tab-pill {
+      font-size: 0.7rem;
+      font-style: normal;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--badge-bg);
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .score {
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: var(--badge-bg);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .modal-img-box {
+      width: 100%;
+      height: 220px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--thumb-bg);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .modal-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .modal h3 { font-size: 1.35rem; margin-bottom: 0.2rem; }
+    .modal .sci { color: var(--muted); font-style: italic; margin-bottom: 1rem; }
+    .modal-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; gap: 1rem; }
+    .modal-row span { text-align: right; }
+    .close-btn {
+      margin-top: 1.2rem;
+      width: 100%;
+      padding: 0.65rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>T2T GenomeList</h1>
+    <div class="sub">Ranking estricto de genomas completos sin huecos (0 gaps)</div>
+  </div>
+  <div class="header-right">
+    <span>38 Verificados</span>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">Modo Oscuro</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="setTab('main', this)">Main List (#1 – #23)</button>
+  <button class="tab-btn" onclick="setTab('legacy', this)">Legacy List — Peces (#24 – #38)</button>
+  <button class="tab-btn" onclick="setTab('pending', this)">Pending / Upcoming (3)</button>
+</div>
+
+<div class="container">
+  <div class="info-banner" id="bannerText">
+    Main List (#1 al #23): Primates, mamíferos terrestres/marinos, aves y reptiles con genoma T2T cerrado en revista.
+  </div>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Buscar especie o nombre científico (sin tildes ni mayúsculas)..." oninput="renderList()" />
+    <label class="global-check">
+      <input type="checkbox" id="globalSearch" onchange="renderList()" />
+      Buscar en todas las listas
+    </label>
+  </div>
+
+  <div class="list" id="speciesList"></div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-img-box" id="mImgBox"></div>
+    <h3 id="mName"></h3>
+    <div class="sci" id="mSci"></div>
+    <div class="modal-row"><strong>Puesto:</strong> <span id="mRank"></span></div>
+    <div class="modal-row"><strong>Similitud T2T con Humano:</strong> <span id="mScore"></span></div>
+    <div class="modal-row"><strong>Grupo:</strong> <span id="mGroup"></span></div>
+    <div class="modal-row"><strong>Archivo esperado:</strong> <span id="mFile"></span></div>
+    <div class="modal-row"><strong>Estado:</strong> <span id="mStatus"></span></div>
+    <button class="close-btn" onclick="document.getElementById('modalBackdrop').style.display='none'">Cerrar ficha</button>
+  </div>
+</div>
+
+<script>
+  const speciesData = [
+    { rank: 1, img: "1", name: "Humano", sci: "Homo sapiens", score: "100 %", group: "Primate (Homínido)", tab: "main", status: "Verificado — T2T-CHM13v2.0 (Science)" },
+    { rank: 2, img: "2", name: "Chimpancé", sci: "Pan troglodytes", score: "85,1 %", group: "Primate (Gran simio)", tab: "main", status: "Verificado — Nature (2025)" },
+    { rank: 3, img: "3", name: "Bonobo", sci: "Pan paniscus", score: "85 %", group: "Primate (Gran simio)", tab: "main", status: "Verificado — Nature (2025)" },
+    { rank: 4, img: "4", name: "Orangután", sci: "Pongo abelii / pygmaeus", score: "81,5 %", group: "Primate (Gran simio)", tab: "main", status: "Verificado — Nature (2025)" },
+    { rank: 5, img: "5", name: "Gorila", sci: "Gorilla gorilla", score: "75,75 %", group: "Primate (Gran simio)", tab: "main", status: "Verificado — Nature (2025)" },
+    { rank: 6, img: "6", name: "Siamang", sci: "Symphalangus syndactylus", score: "72,5 %", group: "Primate (Simio menor)", tab: "main", status: "Verificado — Nature (2025)" },
+    { rank: 7, img: "7", name: "Macaco Rhesus", sci: "Macaca mulatta", score: "70 %", group: "Primate (Viejo Mundo)", tab: "main", status: "Verificado — T2T-MMU8v2.0 (2025)" },
+    { rank: 8, img: "8", name: "Tití Común", sci: "Callithrix jacchus", score: "~62,5 %", group: "Primate (Nuevo Mundo)", tab: "main", status: "Verificado — Cell (2026)" },
+    { rank: 9, img: "9", name: "Caballo", sci: "Equus caballus", score: "~50,5 %", group: "Mamífero (Perisodáctilo)", tab: "main", status: "Verificado — T2T cerrado" },
+    { rank: 10, img: "10", name: "Burro", sci: "Equus asinus", score: "~50,5 %", group: "Mamífero (Perisodáctilo)", tab: "main", status: "Verificado — Cell Genomics (2026)" },
+    { rank: 11, img: "11", name: "Kiang", sci: "Equus kiang", score: "~50,5 %", group: "Mamífero (Perisodáctilo)", tab: "main", status: "Verificado — Scientific Data (2026)" },
+    { rank: 12, img: "12", name: "Cerdo", sci: "Sus scrofa", score: "~50 %", group: "Mamífero (Artiodáctilo)", tab: "main", status: "Verificado — T2T cerrado" },
+    { rank: 13, img: "13", name: "Cabra", sci: "Capra hircus", score: "~50 %", group: "Mamífero (Artiodáctilo)", tab: "main", status: "Verificado — T2T cerrado" },
+    { rank: 14, img: "14", name: "Jirafa", sci: "Giraffa camelopardalis", score: "~50 %", group: "Mamífero (Artiodáctilo)", tab: "main", status: "Verificado — Cell Genomics (2026)" },
+    { rank: 15, img: "15", name: "Tigre de Sumatra", sci: "Panthera tigris sumatrae", score: "~50 %", group: "Mamífero (Carnívoro)", tab: "main", status: "Verificado — BMC Genomics (2026)" },
+    { rank: 16, img: "16", name: "Foca Manchada", sci: "Phoca largha", score: "~50 %", group: "Mamífero (Carnívoro)", tab: "main", status: "Verificado — Scientific Data (2026)" },
+    { rank: 17, img: "17", name: "Marsopa Lisa del Yangtsé", sci: "Neophocaena asiaeorientalis", score: "~50 %", group: "Mamífero (Cetáceo)", tab: "main", status: "Verificado — GigaScience" },
+    { rank: 18, img: "18", name: "Ardilla de Tierra", sci: "Spermophilus spp.", score: "~40 %", group: "Mamífero (Roedor)", tab: "main", status: "Verificado — T2T (2026)" },
+    { rank: 19, img: "19", name: "Ratón", sci: "Mus musculus", score: "~37,5 %", group: "Mamífero (Roedor)", tab: "main", status: "Verificado — Science / Nat. Genetics (2025)" },
+    { rank: 20, img: "20", name: "Rata", sci: "Rattus norvegicus", score: "~37,5 %", group: "Mamífero (Roedor)", tab: "main", status: "Verificado — Cell Genomics (2026)" },
+    { rank: 21, img: "21", name: "Pollo", sci: "Gallus gallus", score: "~18,5 %", group: "Ave", tab: "main", status: "Verificado — T2T cerrado" },
+    { rank: 22, img: "22", name: "Pinzón Cebra", sci: "Taeniopygia guttata", score: "~17,5 %", group: "Ave", tab: "main", status: "Verificado — VGP / Cell (2026)" },
+    { rank: 23, img: "23", name: "Eslizón de Cinco Líneas", sci: "Plestiodon fasciatus", score: "~13,5 %", group: "Reptil (Escamoso)", tab: "main", status: "Verificado — T2T (2026)" },
+    { rank: 24, img: "24", name: "Carpa Koi", sci: "Cyprinus carpio", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — GigaScience (2025)" },
+    { rank: 25, img: "25", name: "Salmón del Atlántico", sci: "Salmo salar", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — The Innovation Life (2026)" },
+    { rank: 26, img: "26", name: "Pez Payaso Tomate", sci: "Amphiprion frenatus", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2025)" },
+    { rank: 27, img: "27", name: "Tetra Rayos X", sci: "Pristella maxillaris", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2025)" },
+    { rank: 28, img: "28", name: "Pez Napoleón", sci: "Cheilinus undulatus", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2025)" },
+    { rank: 29, img: "29", name: "Pez Mandarín", sci: "Siniperca roulei", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — GigaScience (2025)" },
+    { rank: 30, img: "30", name: "Dorada", sci: "Sparus aurata", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (Dic. 2026)" },
+    { rank: 31, img: "31", name: "Bagre Rayado", sci: "Pangasianodon hypophthalmus", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2025)" },
+    { rank: 32, img: "32", name: "Joana Labiada del Iguazú", sci: "Crenicichla tuca", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Genome Biol. Evol. (2026)" },
+    { rank: 33, img: "33", name: "Pez Globo Verde Moteado", sci: "Tetraodon nigroviridis", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — The Innovation Life (2026)" },
+    { rank: 34, img: "34", name: "Barramundi / Róbalo Asiático", sci: "Lates calcarifer", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data" },
+    { rank: 35, img: "35", name: "Pez Payaso Marrón", sci: "Premnas biaculeatus", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2026)" },
+    { rank: 36, img: "36", name: "Pargo Rojo de Manglar", sci: "Lutjanus argentimaculatus", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2026)" },
+    { rank: 37, img: "37", name: "Pámpano Dorado", sci: "Trachinotus ovatus", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2026)" },
+    { rank: 38, img: "38", name: "Anguila de Pantano Asiática", sci: "Monopterus albus", score: "~7,5 %", group: "Pez óseo", tab: "legacy", status: "Verificado — Scientific Data (2026)" },
+    { rank: "UPCOMING", img: "lemur", name: "Lémur Enano de Cola Gorda", sci: "Cheirogaleus medius (FatTail1)", score: "~55 % (Est.)", group: "Primate (Estrepsirrino)", tab: "pending", status: "Preprint en bioRxiv — Esperando revisión por pares (Entraría #9)" },
+    { rank: "PENDING", img: "vaca", name: "Vaca Holstein", sci: "Bos taurus (T2T-cattle1.0-SAAS)", score: "~50 % (Est.)", group: "Mamífero (Artiodáctilo)", tab: "pending", status: "Preprint — Esperando revisión por pares" },
+    { rank: "PENDING", img: "camello", name: "Camello Bactriano", sci: "Camelus bactrianus", score: "~50 % (Est.)", group: "Mamífero (Artiodáctilo)", tab: "pending", status: "Preprint — Esperando revisión por pares" }
+  ];
+
+  let currentTab = 'main';
+  const exts = ['jpg', 'png', 'webp', 'jpeg'];
+
+  function normalizeText(str) {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  function getInitials(name) {
+    return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  function loadSmartImage(imgEl, baseName, fallbackEl, attempt = 0) {
+    if (attempt >= exts.length) {
+      imgEl.style.display = 'none';
+      if (fallbackEl) fallbackEl.style.display = 'block';
+      return;
+    }
+    imgEl.onerror = () => loadSmartImage(imgEl, baseName, fallbackEl, attempt + 1);
+    imgEl.src = 'img/' + baseName + '.' + exts[attempt];
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+    localStorage.setItem('genomelist_theme', isDark ? 'dark' : 'light');
+  }
+
+  if (localStorage.getItem('genomelist_theme') === 'dark') {
+    document.body.classList.add('dark');
+    document.getElementById('themeBtn').textContent = 'Modo Claro';
+  }
+
+  function setTab(tab, btn) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const banner = document.getElementById('bannerText');
+    if (tab === 'main') banner.textContent = "Main List (#1 al #23): Primates, mamíferos terrestres/marinos, aves y reptiles con genoma T2T cerrado en revista.";
+    if (tab === 'legacy') banner.textContent = "Legacy List (#24 al #38): Peces óseos con genoma T2T cerrado (~7,5 % de alineamiento global).";
+    if (tab === 'pending') banner.textContent = "Pending / Upcoming: Genomas T2T ya terminados en laboratorio (preprints) esperando aprobación oficial en revista.";
+
+    renderList();
+  }
+
+  function renderList() {
+    const query = normalizeText(document.getElementById('searchInput').value);
+    const isGlobal = document.getElementById('globalSearch').checked;
+    const container = document.getElementById('speciesList');
+    container.innerHTML = '';
+
+    const filtered = speciesData.filter(item => {
+      const matchesTab = isGlobal ? true : item.tab === currentTab;
+      const matchesQuery = normalizeText(item.name).includes(query) || normalizeText(item.sci).includes(query);
+      return matchesTab && matchesQuery;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-msg">No se encontraron especies con ese nombre. Probá activando "Buscar en todas las listas".</div>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.onclick = () => openModal(item);
+
+      const isPending = typeof item.rank === 'string';
+      const rankClass = isPending ? 'rank pending-rank' : 'rank';
+      const rankText = isPending ? item.rank : '#' + item.rank;
+      const tabLabel = isGlobal ? '<span class="tab-pill">' + item.tab + '</span>' : '';
+
+      const left = document.createElement('div');
+      left.className = 'card-left';
+
+      const rankDiv = document.createElement('div');
+      rankDiv.className = rankClass;
+      rankDiv.textContent = rankText;
+
+      const thumbWrap = document.createElement('div');
+      thumbWrap.className = 'thumb-wrap';
+      const img = document.createElement('img');
+      img.alt = item.name;
+      const fb = document.createElement('span');
+      fb.className = 'fallback-initials';
+      fb.style.display = 'none';
+      fb.textContent = getInitials(item.name);
+      thumbWrap.appendChild(img);
+      thumbWrap.appendChild(fb);
+      loadSmartImage(img, item.img, fb);
+
+      const namesDiv = document.createElement('div');
+      namesDiv.className = 'names';
+      namesDiv.innerHTML = '<h2>' + item.name + ' ' + tabLabel + '</h2><p>' + item.sci + '</p>';
+
+      left.appendChild(rankDiv);
+      left.appendChild(thumbWrap);
+      left.appendChild(namesDiv);
+
+      const scoreDiv = document.createElement('div');
+      scoreDiv.className = 'score';
+      scoreDiv.textContent = item.score;
+
+      card.appendChild(left);
+      card.appendChild(scoreDiv);
+      container.appendChild(card);
+    });
+  }
+
+  function openModal(item) {
+    document.getElementById('mName').textContent = item.name;
+    document.getElementById('mSci').textContent = item.sci;
+    document.getElementById('mRank').textContent = typeof item.rank === 'string' ? item.rank : '#' + item.rank;
+    document.getElementById('mScore').textContent = item.score;
+    document.getElementById('mGroup').textContent = item.group;
+    document.getElementById('mFile').textContent = 'img/' + item.img + '.(jpg/png/webp)';
+    document.getElementById('mStatus').textContent = item.status;
+
+    const imgBox = document.getElementById('mImgBox');
+    imgBox.innerHTML = '';
+    const bigImg = document.createElement('img');
+    bigImg.alt = item.name;
+    const bigFb = document.createElement('span');
+    bigFb.className = 'fallback-initials';
+    bigFb.style.fontSize = '2rem';
+    bigFb.style.display = 'none';
+    bigFb.textContent = getInitials(item.name);
+    imgBox.appendChild(bigImg);
+    imgBox.appendChild(bigFb);
+    loadSmartImage(bigImg, item.img, bigFb);
+
+    document.getElementById('modalBackdrop').style.display = 'flex';
+  }
+
+  function closeModal(e) {
+    if (e.target.id === 'modalBackdrop') {
+      document.getElementById('modalBackdrop').style.display = 'none';
+    }
+  }
+
+  renderList();
+</script>
+</body>
+</html>
