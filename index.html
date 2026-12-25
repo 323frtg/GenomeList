@@ -276,6 +276,7 @@
       <option value="hi">हिन्दी</option>
       <option value="fr">Français</option>
     </select>
+<a href="https://docs.google.com/forms/d/e/1FAIpQLScVLzbKe1X70nEdQwyxt512DhmbZxeGTjDEezgW9zjOui0nWA/viewform?usp=dialog" target="_blank" id="submitBtn" style="background:#0077ff;color:#fff;padding:0.45rem 0.85rem;border-radius:6px;text-decoration:none;font-weight:600;font-size:0.85rem;">+ Submit Species</a>
     <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
   </div>
 </header>
@@ -670,6 +671,8 @@
     localStorage.setItem('genomelist_lang', lang);
     document.documentElement.lang = lang;
     updateUITexts();
+    const submitTexts = { en: "+ Submit Species", es: "+ Sugerir Especie", pt: "+ Sugerir Espécie", ru: "+ Предложить вид", it: "+ Suggerisci Specie", zh: "+ 提交物种", hi: "+ प्रजाति सुझाएं", fr: "+ Proposer une espèce" };
+    document.getElementById('submitBtn').textContent = submitTexts[lang] || "+ Submit Species";
     renderList();
   }
 
