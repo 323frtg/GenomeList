@@ -3,815 +3,849 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GenomeList — T2T Vertebrate Demonlist</title>
+  <title>T2T GenomeList</title>
   <style>
     :root {
       --bg: #f4f5f7;
-      --card: #ffffff;
-      --header: #1d2129;
-      --accent: #0077ff;
-      --text: #1c1e21;
-      --muted: #606770;
-      --border: #dfe3e8;
-      --pending: #f59e0b;
-      --banner-bg: #e8f2ff;
-      --banner-text: #1e3a8a;
-      --badge-bg: #f1f5f9;
-      --input-bg: #ffffff;
-      --img-bg: #e2e8f0;
+      --surface: #ffffff;
+      --surface-hover: #f9fafb;
+      --border: #e2e5ec;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --banner-bg: #eff6ff;
+      --banner-border: #3b82f6;
+      --badge-bg: #eef2ff;
+      --badge-text: #1e40af;
+      --modal-overlay: rgba(15, 23, 42, 0.72);
     }
+
     body.dark {
-      --bg: #0f1115;
-      --card: #181b21;
-      --header: #090a0d;
-      --accent: #3b82f6;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #2a2f3a;
-      --pending: #fbbf24;
-      --banner-bg: #172554;
-      --banner-text: #bfdbfe;
-      --badge-bg: #232832;
-      --input-bg: #181b21;
-      --img-bg: #111318;
+      --bg: #0f1117;
+      --surface: #181b23;
+      --surface-hover: #1f2430;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #2563eb;
+      --primary-hover: #3b82f6;
+      --banner-bg: #152036;
+      --banner-border: #3b82f6;
+      --badge-bg: #1f2430;
+      --badge-text: #e5e7eb;
+      --modal-overlay: rgba(0, 0, 0, 0.8);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; transition: background 0.2s, color 0.2s; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
     header {
-      background: var(--header);
-      color: #fff;
-      padding: 1.1rem 1.5rem;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.15rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
-    header h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
-    header span.subtitle { font-size: 0.85rem; color: #a0aec0; display: block; }
-    .header-right { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
-    .pill-counter {
-      background: rgba(255,255,255,0.12);
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
+
+    .title-group h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .badge-verified {
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
       font-size: 0.82rem;
       font-weight: 600;
     }
-    select.lang-select, button.theme-btn {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
+
+    select, button, .btn-submit {
+      font-family: inherit;
+      font-size: 0.83rem;
       font-weight: 600;
+      border-radius: 6px;
+      padding: 0.44rem 0.85rem;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    select.lang-select option {
-      background: #1d2129;
-      color: #fff;
+
+    select, .btn-theme {
+      background-color: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
-    button.theme-btn:hover, select.lang-select:hover {
-      background: rgba(255,255,255,0.24);
+
+    select:hover, .btn-theme:hover {
+      border-color: var(--text-muted);
     }
+
+    .btn-submit {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    main {
+      max-width: 820px;
+      margin: 1.75rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
     .tabs {
       display: flex;
       justify-content: center;
-      gap: 0.5rem;
-      background: var(--card);
-      padding: 0.8rem;
-      border-bottom: 1px solid var(--border);
+      gap: 0.65rem;
       flex-wrap: wrap;
+      margin-bottom: 1.35rem;
     }
+
     .tab-btn {
-      padding: 0.55rem 1.1rem;
+      background-color: var(--surface);
+      color: var(--text-muted);
       border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: 6px;
-      cursor: pointer;
+      padding: 0.55rem 1.15rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--muted);
-      transition: all 0.15s;
     }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .container { max-width: 860px; margin: 1.5rem auto; padding: 0 1rem; }
-    .info-banner {
-      background: var(--banner-bg);
-      border-left: 4px solid var(--accent);
-      padding: 0.75rem 1rem;
-      border-radius: 4px;
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-      color: var(--banner-text);
+
+    .tab-btn:hover {
+      color: var(--text);
+      background-color: var(--surface-hover);
     }
-    .controls { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
-    input[type="text"] {
-      flex: 1;
-      min-width: 220px;
-      padding: 0.65rem 0.9rem;
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .banner {
+      background-color: var(--banner-bg);
       border: 1px solid var(--border);
+      border-left: 4px solid var(--banner-border);
       border-radius: 6px;
-      font-size: 0.95rem;
-      background: var(--input-bg);
+      padding: 0.85rem 1.1rem;
+      font-size: 0.86rem;
+      margin-bottom: 1.25rem;
       color: var(--text);
     }
-    label.global-check {
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.62rem 0.95rem;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-scope {
       display: flex;
       align-items: center;
       gap: 0.45rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.84rem;
+      color: var(--text-muted);
       cursor: pointer;
       user-select: none;
     }
-    .list { display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .search-scope input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+    }
+
     .card {
-      background: var(--card);
+      background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.75rem 1.1rem;
+      padding: 0.75rem 1.15rem;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      gap: 1.1rem;
       cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
-    .card-left { display: flex; align-items: center; gap: 0.9rem; min-width: 0; }
-    .rank {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--accent);
+
+    .card:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .rank-num {
       min-width: 44px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #60a5fa;
       text-align: center;
     }
-    .rank.pending-rank { color: var(--pending); font-size: 0.85rem; }
+
+    .rank-1 { color: #f59e0b; }
+    .rank-2 { color: #9ca3af; }
+    .rank-3 { color: #d97706; }
+
     .thumb-wrap {
-      width: 54px;
-      height: 54px;
-      border-radius: 8px;
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
       overflow: hidden;
-      background: var(--img-bg);
+      background-color: var(--surface-hover);
+      border: 1px solid var(--border);
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--border);
     }
+
     .thumb-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
+
     .thumb-fallback {
-      font-weight: 800;
-      font-size: 1rem;
-      color: var(--muted);
-    }
-    .names { min-width: 0; }
-    .names h2 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
-    .names p { font-size: 0.85rem; color: var(--muted); font-style: italic; }
-    .tab-pill {
-      font-size: 0.7rem;
       font-weight: 700;
-      padding: 0.12rem 0.45rem;
-      border-radius: 4px;
-      background: var(--badge-bg);
-      color: var(--muted);
-      text-transform: uppercase;
-      font-style: normal;
+      font-size: 0.9rem;
+      color: var(--text-muted);
     }
-    .score {
+
+    .species-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .species-common {
       font-size: 1.02rem;
       font-weight: 700;
-      background: var(--badge-bg);
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
+      color: var(--text);
       white-space: nowrap;
-      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .empty-msg {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 8px;
+
+    .species-sci {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.65);
-      justify-content: center;
-      align-items: center;
-      padding: 1rem;
-      z-index: 100;
-    }
-    .modal {
-      background: var(--card);
+
+    .sim-pill {
+      background-color: var(--badge-bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      max-width: 500px;
-      width: 100%;
-      padding: 1.4rem;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
+
+    .empty-msg {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
     .modal-img-box {
       width: 100%;
-      height: 240px;
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--img-bg);
-      margin-bottom: 1rem;
+      height: 250px;
+      background-color: #0b0d12;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative;
     }
+
     .modal-img-box img {
-      width: 100%;
-      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
-      display: block;
     }
-    .modal h3 { font-size: 1.3rem; margin-bottom: 0.2rem; }
-    .modal .sci { color: var(--muted); font-style: italic; margin-bottom: 0.9rem; }
-    .modal-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    .modal-row span { text-align: right; }
-    .close-btn {
-      margin-top: 1.2rem;
-      width: 100%;
-      padding: 0.65rem;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
+
+    .modal-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background-color: rgba(15, 23, 42, 0.75);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      padding: 0;
+    }
+
+    .modal-body {
+      padding: 1.35rem 1.5rem;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 0.9rem;
+    }
+
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 0.52rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .modal-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .modal-val {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .info-box {
+      margin-top: 1.1rem;
+      background-color: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .info-box-title {
+      font-size: 0.82rem;
       font-weight: 700;
-      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #60a5fa;
+      margin-bottom: 0.4rem;
+    }
+
+    .info-box-text {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 0.65rem 0.85rem; gap: 0.75rem; }
+      .thumb-wrap { width: 46px; height: 46px; }
+      .rank-num { min-width: 34px; font-size: 0.95rem; }
     }
   </style>
 </head>
-<body>
+<body class="dark">
+  <header>
+    <div class="header-inner">
+      <div class="title-group">
+        <h1>T2T GenomeList</h1>
+        <p id="subtitleText">Strict ranking of complete gapless genomes (0 gaps)</p>
+      </div>
+      <div class="controls">
+        <span class="badge-verified" id="verifiedBadge">48 Verified</span>
+        <select id="langSelect" aria-label="Language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="ru">Русский</option>
+          <option value="it">Italiano</option>
+          <option value="zh">中文</option>
+          <option value="hi">हिन्दी</option>
+          <option value="fr">Français</option>
+        </select>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLScVLzbKe1X70nEdQwyxt512DhmbZxeGTjDEezgW9zjOui0nWA/viewform?usp=dialog" target="_blank" rel="noopener" class="btn-submit" id="submitBtn">+ Submit Species</a>
+        <button type="button" class="btn-theme" id="themeBtn">Light Mode</button>
+      </div>
+    </div>
+  </header>
 
-<header>
-  <div>
-    <h1>T2T GenomeList</h1>
-    <span class="subtitle" id="uiSubtitle">Strict ranking of complete gapless genomes (0 gaps)</span>
+  <main>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="main" id="tabMainBtn">Main List (#1 – #23)</button>
+      <button type="button" class="tab-btn" data-tab="legacy" id="tabLegacyBtn">Legacy List — Fish (#24 – #48)</button>
+      <button type="button" class="tab-btn" data-tab="pending" id="tabPendingBtn">Pending / Upcoming (4)</button>
+    </div>
+
+    <div class="banner" id="bannerText"></div>
+
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search species or scientific name..." />
+      <label class="search-scope">
+        <input type="checkbox" id="searchAllCheck" checked />
+        <span id="searchAllLabel">Search all tabs</span>
+      </label>
+    </div>
+
+    <div class="list" id="speciesList"></div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-img-box" id="modalImgBox">
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-row">
+          <span class="modal-label" id="lblSci">Scientific Name</span>
+          <span class="modal-val" id="modalSci" style="font-style: italic;"></span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label" id="lblRank">Rank</span>
+          <span class="modal-val" id="modalRank"></span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label" id="lblGroup">Taxonomic Group</span>
+          <span class="modal-val" id="modalGroup"></span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label" id="lblSim">Global Alignment</span>
+          <span class="modal-val" id="modalSim"></span>
+        </div>
+        <div class="modal-row" id="rowSize">
+          <span class="modal-label" id="lblSize">Genome Size & Karyotype</span>
+          <span class="modal-val" id="modalSize"></span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label" id="lblJournal">Publication & Assembly</span>
+          <span class="modal-val" id="modalJournal"></span>
+        </div>
+        <div class="modal-row" style="border-bottom: none;">
+          <span class="modal-label" id="lblStatus">Verification Status</span>
+          <span class="modal-val" id="modalStatus"></span>
+        </div>
+        <div class="info-box" id="modalInfoBox" style="display: none;">
+          <div class="info-box-title" id="lblInfoTitle">Genome & Biological Overview</div>
+          <div class="info-box-text" id="modalInfoText"></div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="header-right">
-    <span class="pill-counter" id="uiCounter">38 Verified</span>
-    <select class="lang-select" id="langSelect" onchange="changeLang(this.value)" aria-label="Language">
-      <option value="en" selected>English</option>
-      <option value="es">Español</option>
-      <option value="pt">Português</option>
-      <option value="ru">Русский</option>
-      <option value="it">Italiano</option>
-      <option value="zh">中文</option>
-      <option value="hi">हिन्दी</option>
-      <option value="fr">Français</option>
-    </select>
-<a href="https://docs.google.com/forms/d/e/1FAIpQLScVLzbKe1X70nEdQwyxt512DhmbZxeGTjDEezgW9zjOui0nWA/viewform?usp=dialog" target="_blank" id="submitBtn" style="background:#0077ff;color:#fff;padding:0.45rem 0.85rem;border-radius:6px;text-decoration:none;font-weight:600;font-size:0.85rem;">+ Submit Species</a>
-    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
-  </div>
-</header>
 
-<div class="tabs">
-  <button class="tab-btn active" id="tabMain" onclick="setTab('main', this)">Main List (#1 – #23)</button>
-  <button class="tab-btn" id="tabLegacy" onclick="setTab('legacy', this)">Legacy List — Fish (#24 – #38)</button>
-  <button class="tab-btn" id="tabPending" onclick="setTab('pending', this)">Pending / Upcoming (3)</button>
-</div>
+  <script src="especies.js"></script>
+<script src="info-1.js"></script>
+<script src="info-2.js"></script>
+  <script>window.speciesInfo = Object.assign({}, typeof speciesInfo !== 'undefined' ? speciesInfo : {}, typeof speciesInfo1 !== 'undefined' ? speciesInfo1 : {}, typeof speciesInfo2 !== 'undefined' ? speciesInfo2 : {}, typeof infoPart1 !== 'undefined' ? infoPart1 : {}, typeof infoPart2 !== 'undefined' ? infoPart2 : {});
+    let currentLang = localStorage.getItem('genomelist_lang') || 'en';
+    let currentTab = 'main';
+    let isDark = localStorage.getItem('genomelist_theme') !== 'light';
 
-<div class="container">
-  <div class="info-banner" id="bannerText"></div>
+    const verifiedBadges = {
+      en: "48 Verified", es: "48 Verificados", pt: "48 Verificados", ru: "48 Проверено",
+      it: "48 Verificati", zh: "48 已验证", hi: "48 सत्यापित", fr: "48 Vérifiés"
+    };
 
-  <div class="controls">
-    <input type="text" id="searchInput" placeholder="Search species or scientific name..." oninput="renderList()" />
-    <label class="global-check">
-      <input type="checkbox" id="globalSearch" onchange="renderList()" />
-      <span id="uiGlobalLabel">Search all tabs</span>
-    </label>
-  </div>
+    const searchAllLabels = {
+      en: "Search all tabs", es: "Buscar en todas las pestañas", pt: "Buscar em todas as abas",
+      ru: "Искать во всех вкладках", it: "Cerca in tutte le schede", zh: "搜索所有标签页",
+      hi: "सभी टैब में खोजें", fr: "Rechercher dans tous les onglets"
+    };
 
-  <div class="list" id="speciesList"></div>
-</div>
+    const shortPlaceholders = {
+      en: "Search species or scientific name...",
+      es: "Buscar especie o nombre científico...",
+      pt: "Buscar espécie ou nome científico...",
+      ru: "Поиск вида или научного названия...",
+      it: "Cerca specie o nome scientifico...",
+      zh: "搜索物种或学名...",
+      hi: "प्रजाति या वैज्ञानिक नाम खोजें...",
+      fr: "Rechercher une espèce ou un nom scientifique..."
+    };
 
-<div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
-  <div class="modal" onclick="event.stopPropagation()">
-    <div class="modal-img-box" id="modalImgBox"></div>
-    <h3 id="mName"></h3>
-    <div class="sci" id="mSci"></div>
-    <div class="modal-row"><strong id="lblRank">Rank:</strong> <span id="mRank"></span></div>
-    <div class="modal-row"><strong id="lblScore">T2T Human Similarity:</strong> <span id="mScore"></span></div>
-    <div class="modal-row"><strong id="lblGroup">Group:</strong> <span id="mGroup"></span></div>
-    <div class="modal-row"><strong id="lblStatus">Status:</strong> <span id="mStatus"></span></div>
-    <button class="close-btn" id="uiCloseBtn" onclick="document.getElementById('modalBackdrop').style.display='none'">Close</button>
-  </div>
-</div>
+    const rankLabels = {
+      en: "Rank", es: "Puesto", pt: "Posição", ru: "Ранг",
+      it: "Posizione", zh: "排名", hi: "रैंक", fr: "Rang"
+    };
 
-<script>
-  const uiStrings = {
-    en: {
-      subtitle: "Strict ranking of complete gapless genomes (0 gaps)",
-      counter: "38 Verified",
-      dark: "Dark Mode",
-      light: "Light Mode",
-      tabMain: "Main List (#1 – #23)",
-      tabLegacy: "Legacy List — Fish (#24 – #38)",
-      tabPending: "Pending / Upcoming (3)",
-      bannerMain: "Main List (#1 to #23): Primates, terrestrial/marine mammals, birds, and reptiles with peer-reviewed T2T genomes.",
-      bannerLegacy: "Legacy List (#24 to #38): Bony fish with peer-reviewed T2T genomes (~7.5% global alignment).",
-      bannerPending: "Pending / Upcoming: Lab-finished T2T assemblies (preprints) awaiting official peer-reviewed journal publication.",
-      searchPlaceholder: "Search species or scientific name...",
-      globalLabel: "Search all tabs",
-      noResults: "No matching species found.",
-      lblRank: "Rank:",
-      lblScore: "T2T Human Similarity:",
-      lblGroup: "Group:",
-      lblStatus: "Status:",
-      closeBtn: "Close",
-      pillMain: "Main",
-      pillLegacy: "Legacy",
-      pillPending: "Pending",
-      verifiedJournal: "Peer-reviewed T2T journal publication",
-      pendingLemur: "Preprint on bioRxiv — Awaiting peer review (Projected #9)",
-      pendingPreprint: "Preprint — Awaiting peer review"
-    },
-    es: {
-      subtitle: "Ranking estricto de genomas completos sin huecos (0 gaps)",
-      counter: "38 Verificados",
-      dark: "Modo Oscuro",
-      light: "Modo Claro",
-      tabMain: "Main List (#1 – #23)",
-      tabLegacy: "Legacy List — Peces (#24 – #38)",
-      tabPending: "Pending / Upcoming (3)",
-      bannerMain: "Main List (#1 al #23): Primates, mamíferos terrestres/marinos, aves y reptiles con genoma T2T cerrado en revista.",
-      bannerLegacy: "Legacy List (#24 al #38): Peces óseos con genoma T2T cerrado (~7,5 % de alineamiento global).",
-      bannerPending: "Pending / Upcoming: Genomas T2T ya terminados en laboratorio (preprints) esperando aprobación oficial en revista.",
-      searchPlaceholder: "Buscar especie o nombre científico...",
-      globalLabel: "Buscar en todas las pestañas",
-      noResults: "No se encontraron especies que coincidan.",
-      lblRank: "Puesto:",
-      lblScore: "Similitud T2T con Humano:",
-      lblGroup: "Grupo:",
-      lblStatus: "Estado:",
-      closeBtn: "Cerrar ficha",
-      pillMain: "Main",
-      pillLegacy: "Legacy",
-      pillPending: "Pending",
-      verifiedJournal: "Verificado — Publicado en revista científica",
-      pendingLemur: "Preprint en bioRxiv — Esperando revisión por pares (Entraría #9)",
-      pendingPreprint: "Preprint — Esperando revisión por pares"
-    },
-    pt: {
-      subtitle: "Ranking rigoroso de genomas completos sem lacunas (0 gaps)",
-      counter: "38 Verificados",
-      dark: "Modo Escuro",
-      light: "Modo Claro",
-      tabMain: "Main List (#1 – #23)",
-      tabLegacy: "Legacy List — Peixes (#24 – #38)",
-      tabPending: "Pending / Upcoming (3)",
-      bannerMain: "Main List (#1 a #23): Primatas, mamíferos terrestres/marinhos, aves e répteis com genoma T2T publicado em revista.",
-      bannerLegacy: "Legacy List (#24 a #38): Peixes ósseos com genoma T2T fechado (~7,5% de alinhamento global).",
-      bannerPending: "Pending / Upcoming: Genomas T2T concluídos em laboratório (preprints) aguardando publicação oficial.",
-      searchPlaceholder: "Buscar espécie ou nome científico...",
-      globalLabel: "Buscar em todas as abas",
-      noResults: "Nenhuma espécie encontrada.",
-      lblRank: "Posição:",
-      lblScore: "Similaridade T2T com Humano:",
-      lblGroup: "Grupo:",
-      lblStatus: "Status:",
-      closeBtn: "Fechar",
-      pillMain: "Main",
-      pillLegacy: "Legacy",
-      pillPending: "Pending",
-      verifiedJournal: "Verificado — Publicado em revista científica",
-      pendingLemur: "Preprint no bioRxiv — Aguardando revisão por pares (Entraria #9)",
-      pendingPreprint: "Preprint — Aguardando revisão por pares"
-    },
-    ru: {
-      subtitle: "Строгий рейтинг полных геномов без пробелов (0 gaps)",
-      counter: "38 проверено",
-      dark: "Тёмная тема",
-      light: "Светлая тема",
-      tabMain: "Основной список (#1 – #23)",
-      tabLegacy: "Legacy — Рыбы (#24 – #38)",
-      tabPending: "Ожидают проверки (3)",
-      bannerMain: "Основной список (#1–#23): приматы, наземные и морские млекопитающие, птицы и рептилии с рецензируемыми T2T-геномами.",
-      bannerLegacy: "Legacy (#24–#38): костные рыбы с завершёнными T2T-геномами (~7,5% глобального выравнивания).",
-      bannerPending: "Ожидают: готовые лабораторные T2T-сборки (препринты), ожидающие публикации в рецензируемом журнале.",
-      searchPlaceholder: "Поиск вида или научного названия...",
-      globalLabel: "Искать во всех вкладках",
-      noResults: "Подходящие виды не найдены.",
-      lblRank: "Место:",
-      lblScore: "Сходство T2T с человеком:",
-      lblGroup: "Группа:",
-      lblStatus: "Статус:",
-      closeBtn: "Закрыть",
-      pillMain: "Main",
-      pillLegacy: "Legacy",
-      pillPending: "Pending",
-      verifiedJournal: "Подтверждено — опубликовано в научном журнале",
-      pendingLemur: "Препринт на bioRxiv — ожидает рецензирования (будет #9)",
-      pendingPreprint: "Препринт — ожидает рецензирования"
-    },
-    it: {
-      subtitle: "Classifica rigorosa di genomi completi senza lacune (0 gaps)",
-      counter: "38 Verificati",
-      dark: "Modalità Scura",
-      light: "Modalità Chiara",
-      tabMain: "Main List (#1 – #23)",
-      tabLegacy: "Legacy List — Pesci (#24 – #38)",
-      tabPending: "Pending / Upcoming (3)",
-      bannerMain: "Main List (#1 a #23): Primati, mammiferi terrestri/marini, uccelli e rettili con genoma T2T pubblicato su rivista.",
-      bannerLegacy: "Legacy List (#24 a #38): Pesci ossei con genoma T2T completo (~7,5% di allineamento globale).",
-      bannerPending: "Pending / Upcoming: Genomi T2T completati in laboratorio (preprint) in attesa di revisione paritaria.",
-      searchPlaceholder: "Cerca specie o nome scientifico...",
-      globalLabel: "Cerca in tutte le schede",
-      noResults: "Nessuna specie trovata.",
-      lblRank: "Posizione:",
-      lblScore: "Similarità T2T con l'Uomo:",
-      lblGroup: "Gruppo:",
-      lblStatus: "Stato:",
-      closeBtn: "Chiudi",
-      pillMain: "Main",
-      pillLegacy: "Legacy",
-      pillPending: "Pending",
-      verifiedJournal: "Verificato — Pubblicato su rivista scientifica",
-      pendingLemur: "Preprint su bioRxiv — In attesa di revisione (Entrerebbe #9)",
-      pendingPreprint: "Preprint — In attesa di revisione"
-    },
-    zh: {
-      subtitle: "严格的无缺口完整基因组（T2T / 0 gaps）排行榜",
-      counter: "已验证 38 种",
-      dark: "深色模式",
-      light: "浅色模式",
-      tabMain: "主榜 (#1 – #23)",
-      tabLegacy: "鱼类榜 (#24 – #38)",
-      tabPending: "待审核 / 即将加入 (3)",
-      bannerMain: "主榜 (#1 至 #23)：已在同行评审期刊正式发表完整 T2T 基因组的灵长类、哺乳类、鸟类和爬行类。",
-      bannerLegacy: "鱼类榜 (#24 至 #38)：已完成 T2T 组装的硬骨鱼类（与人类全局比对约 7.5%）。",
-      bannerPending: "待审核：实验室已完成组装的 T2T 预印本，正等待正式期刊同行评审。",
-      searchPlaceholder: "搜索物种名称或学名...",
-      globalLabel: "在所有标签页中搜索",
-      noResults: "未找到匹配的物种。",
-      lblRank: "排名：",
-      lblScore: "与人类 T2T 相似度：",
-      lblGroup: "分类群：",
-      lblStatus: "状态：",
-      closeBtn: "关闭",
-      pillMain: "主榜",
-      pillLegacy: "鱼类榜",
-      pillPending: "待审核",
-      verifiedJournal: "已验证 — 正式同行评审期刊发表",
-      pendingLemur: "bioRxiv 预印本 — 等待同行评审（预计排 #9）",
-      pendingPreprint: "预印本 — 等待同行评审"
-    },
-    hi: {
-      subtitle: "बिना किसी अंतराल वाले पूर्ण जीनोम (T2T / 0 gaps) की सख्त रैंकिंग",
-      counter: "38 सत्यापित",
-      dark: "डार्क मोड",
-      light: "लाइट मोड",
-      tabMain: "मुख्य सूची (#1 – #23)",
-      tabLegacy: "मछली सूची (#24 – #38)",
-      tabPending: "लंबित / आगामी (3)",
-      bannerMain: "मुख्य सूची (#1 से #23): सहकर्मी-समीक्षित पत्रिकाओं में प्रकाशित पूर्ण T2T जीनोम वाले प्राइमेट, स्तनधारी, पक्षी और सरीसृप।",
-      bannerLegacy: "मछली सूची (#24 से #38): पूर्ण T2T जीनोम वाली अस्थिल मछलियाँ (~7.5% वैश्विक समानता)।",
-      bannerPending: "लंबित: प्रयोगशाला में तैयार T2T प्रीप्रिंट जो आधिकारिक जर्नल समीक्षा की प्रतीक्षा में हैं।",
-      searchPlaceholder: "प्रजाति या वैज्ञानिक नाम खोजें...",
-      globalLabel: "सभी टैब में खोजें",
-      noResults: "कोई मेल खाने वाली प्रजाति नहीं मिली।",
-      lblRank: "रैंक:",
-      lblScore: "मानव T2T समानता:",
-      lblGroup: "समूह:",
-      lblStatus: "स्थिति:",
-      closeBtn: "बंद करें",
-      pillMain: "मुख्य",
-      pillLegacy: "मछली",
-      pillPending: "लंबित",
-      verifiedJournal: "सत्यापित — वैज्ञानिक पत्रिका में प्रकाशित",
-      pendingLemur: "bioRxiv प्रीप्रिंट — समीक्षा की प्रतीक्षा (संभावित #9)",
-      pendingPreprint: "प्रीप्रिंट — समीक्षा की प्रतीक्षा"
-    },
-    fr: {
-      subtitle: "Classement strict des génomes complets sans lacunes (0 gaps)",
-      counter: "38 Vérifiés",
-      dark: "Mode Sombre",
-      light: "Mode Clair",
-      tabMain: "Main List (#1 – #23)",
-      tabLegacy: "Legacy List — Poissons (#24 – #38)",
-      tabPending: "Pending / Upcoming (3)",
-      bannerMain: "Main List (#1 à #23) : Primates, mammifères terrestres/marins, oiseaux et reptiles avec génome T2T publié en revue.",
-      bannerLegacy: "Legacy List (#24 à #38) : Poissons osseux avec génome T2T complet (~7,5 % d'alignement global).",
-      bannerPending: "Pending / Upcoming : Assemblages T2T terminés en laboratoire (prépublications) en attente de validation.",
-      searchPlaceholder: "Rechercher une espèce ou un nom scientifique...",
-      globalLabel: "Rechercher dans tous les onglets",
-      noResults: "Aucune espèce correspondante trouvée.",
-      lblRank: "Rang :",
-      lblScore: "Similarité T2T avec l'Humain :",
-      lblGroup: "Groupe :",
-      lblStatus: "Statut :",
-      closeBtn: "Fermer",
-      pillMain: "Main",
-      pillLegacy: "Legacy",
-      pillPending: "Pending",
-      verifiedJournal: "Vérifié — Publié dans une revue scientifique",
-      pendingLemur: "Prépublication bioRxiv — En attente de relecture (Entrerait #9)",
-      pendingPreprint: "Prépublication — En attente de relecture"
+    const localGroupMap = {
+      Primate: { en: "Primate", es: "Primate", pt: "Primata", ru: "Примат", it: "Primate", zh: "灵长类", hi: "प्राइमेट", fr: "Primate" },
+      Mammal: { en: "Mammal", es: "Mamífero", pt: "Mamífero", ru: "Млекопитающее", it: "Mammifero", zh: "哺乳动物", hi: "स्तनपायी", fr: "Mammifère" },
+      Bird: { en: "Bird", es: "Ave", pt: "Ave", ru: "Птица", it: "Uccello", zh: "鸟类", hi: "पक्षी", fr: "Oiseau" },
+      Reptile: { en: "Reptile", es: "Reptil", pt: "Réptil", ru: "Рептилия", it: "Rettile", zh: "爬行动物", hi: "सरीसृप", fr: "Reptile" },
+      "Bony Fish": { en: "Bony Fish", es: "Pez óseo", pt: "Peixe ósseo", ru: "Костная рыба", it: "Pesce osseo", zh: "硬骨鱼", hi: "अस्थिल मछली", fr: "Poisson osseux" },
+      Fish: { en: "Bony Fish", es: "Pez óseo", pt: "Peixe ósseo", ru: "Костная рыба", it: "Pesce osseo", zh: "硬骨鱼", hi: "अस्थिल मछली", fr: "Poisson osseux" }
+    };
+
+    function getData() {
+      if (typeof speciesData !== 'undefined' && Array.isArray(speciesData)) return speciesData;
+      return [];
     }
-  };
 
-  const groupLabels = {
-    hominid: { en: "Primate (Hominid)", es: "Primate (Homínido)", pt: "Primata (Hominídeo)", ru: "Примат (Гоминид)", it: "Primate (Ominide)", zh: "灵长类（人科）", hi: "प्राइमेट (होमिनिड)", fr: "Primate (Hominidé)" },
-    great_ape: { en: "Primate (Great ape)", es: "Primate (Gran simio)", pt: "Primata (Grande símio)", ru: "Примат (Человекообразная обезьяна)", it: "Primate (Grande scimmia)", zh: "灵长类（大型类人猿）", hi: "प्राइमेट (महान वानर)", fr: "Primate (Grand singe)" },
-    lesser_ape: { en: "Primate (Lesser ape)", es: "Primate (Simio menor)", pt: "Primata (Pequeno símio)", ru: "Примат (Гиббоновые)", it: "Primate (Piccola scimmia)", zh: "灵长类（长臂猿科）", hi: "प्राइमेट (छोटा वानर)", fr: "Primate (Petit singe)" },
-    ow_monkey: { en: "Primate (Old World monkey)", es: "Primate (Viejo Mundo)", pt: "Primata (Velho Mundo)", ru: "Примат (Мартышковые)", it: "Primate (Vecchio Mondo)", zh: "灵长类（旧世界猴）", hi: "प्राइमेट (पुरानी दुनिया का बंदर)", fr: "Primate (Ancien Monde)" },
-    nw_monkey: { en: "Primate (New World monkey)", es: "Primate (Nuevo Mundo)", pt: "Primata (Novo Mundo)", ru: "Примат (Широконосые обезьяны)", it: "Primate (Nuovo Mondo)", zh: "灵长类（新世界猴）", hi: "प्राइमेट (नई दुनिया का बंदर)", fr: "Primate (Nouveau Monde)" },
-    strepsirrhine: { en: "Primate (Strepsirrhine)", es: "Primate (Estrepsirrino)", pt: "Primata (Estrepsirrino)", ru: "Примат (Мокроносые)", it: "Primate (Strepsirrino)", zh: "灵长类（原猴亚目）", hi: "प्राइमेट (स्ट्रेप्सिरहाइन)", fr: "Primate (Strepsirrhinien)" },
-    perissodactyl: { en: "Mammal (Perissodactyl)", es: "Mamífero (Perisodáctilo)", pt: "Mamífero (Perissodáctilo)", ru: "Млекопитающее (Непарнокопытные)", it: "Mammifero (Perissodattilo)", zh: "哺乳类（奇蹄目）", hi: "स्तनधारी (विषम-खुर)", fr: "Mammifère (Périssodactyle)" },
-    artiodactyl: { en: "Mammal (Artiodactyl)", es: "Mamífero (Artiodáctilo)", pt: "Mamífero (Artiodáctilo)", ru: "Млекопитающее (Парнокопытные)", it: "Mammifero (Artiodattilo)", zh: "哺乳类（偶蹄目）", hi: "स्तनधारी (सम-खुर)", fr: "Mammifère (Artiodactyle)" },
-    carnivore: { en: "Mammal (Carnivore)", es: "Mamífero (Carnívoro)", pt: "Mamífero (Carnívoro)", ru: "Млекопитающее (Хищные)", it: "Mammifero (Carnivoro)", zh: "哺乳类（食肉目）", hi: "स्तनधारी (मांसाहारी)", fr: "Mammifère (Carnivore)" },
-    cetacean: { en: "Mammal (Cetacean)", es: "Mamífero (Cetáceo)", pt: "Mamífero (Cetáceo)", ru: "Млекопитающее (Китообразные)", it: "Mammifero (Cetaceo)", zh: "哺乳类（鲸目）", hi: "स्तनधारी (व्हेल/डॉल्फिन वर्ग)", fr: "Mammifère (Cétacé)" },
-    rodent: { en: "Mammal (Rodent)", es: "Mamífero (Roedor)", pt: "Mamífero (Roedor)", ru: "Млекопитающее (Грызуны)", it: "Mammifero (Roditore)", zh: "哺乳类（啮齿目）", hi: "स्तनधारी (कृंतक)", fr: "Mammifère (Rongeur)" },
-    bird: { en: "Bird", es: "Ave", pt: "Ave", ru: "Птица", it: "Uccello", zh: "鸟类", hi: "पक्षी", fr: "Oiseau" },
-    reptile: { en: "Reptile (Squamate)", es: "Reptil (Escamoso)", pt: "Réptil (Escamado)", ru: "Рептилия (Чешуйчатые)", it: "Rettile (Squamato)", zh: "爬行类（有鳞目）", hi: "सरीसृप", fr: "Reptile (Squamate)" },
-    fish: { en: "Bony fish", es: "Pez óseo", pt: "Peixe ósseo", ru: "Костная рыба", it: "Pesce osseo", zh: "硬骨鱼类", hi: "अस्थिल मछली", fr: "Poisson osseux" }
-  };
+    function getUI() {
+      const dict = (typeof uiTranslations !== 'undefined' && uiTranslations[currentLang]) ? uiTranslations[currentLang] : {};
+      return {
+        subtitle: dict.subtitle || "Strict ranking of complete gapless genomes (0 gaps)",
+        tabMain: dict.tabMain || "Main List (#1 – #23)",
+        tabLegacy: dict.tabLegacy || "Legacy List — Fish (#24 – #48)",
+        tabPending: dict.tabPending || "Pending / Upcoming (4)",
+        bannerMain: dict.bannerMain || "<strong>Main List (#1 to #23):</strong> Primates, terrestrial/marine mammals, birds, and reptiles with peer-reviewed T2T genomes.",
+        bannerLegacy: dict.bannerLegacy || "<strong>Legacy List (#24 to #48):</strong> Complete gapless (0 gaps) bony fish T2T genomes (~7.5% global sequence alignment to humans).",
+        bannerPending: dict.bannerPending || "<strong>Pending / Upcoming:</strong> Completed lab assemblies in preprint or near-complete assemblies awaiting strict 0-gap peer-reviewed certification.",
+        dark: dict.dark || "Dark Mode",
+        light: dict.light || "Light Mode",
+        submitBtn: dict.submitBtn || "+ Submit Species",
+        modalSci: dict.modalSci || "Scientific Name",
+        modalGroup: dict.modalGroup || "Taxonomic Group",
+        modalSim: dict.modalSim || "Global Alignment",
+        modalSize: dict.modalSize || "Genome Size & Karyotype",
+        modalJournal: dict.modalJournal || "Publication & Assembly",
+        modalStatus: dict.modalStatus || "Verification Status",
+        modalInfoTitle: dict.modalInfoTitle || "Genome & Biological Overview",
+        statusVerified: dict.statusVerified || "✅ Verified T2T (0 gaps)",
+        statusPending: dict.statusPending || "⏳ Pending / Near-T2T",
+        noResults: dict.noResults || "No species found matching your search."
+      };
+    }
 
-  const speciesData = [
-    { rank: 1, imgBase: "1", sci: "Homo sapiens", score: "100%", groupKey: "hominid", tab: "main", journal: "Science (T2T-CHM13v2.0)",
-      names: { en: "Human", es: "Humano", pt: "Humano", ru: "Человек", it: "Uomo", zh: "人类", hi: "मानव", fr: "Humain" } },
-    { rank: 2, imgBase: "2", sci: "Pan troglodytes", score: "85.1%", groupKey: "great_ape", tab: "main", journal: "Nature (2025)",
-      names: { en: "Chimpanzee", es: "Chimpancé", pt: "Chimpanzé", ru: "Шимпанзе", it: "Scimpanzé", zh: "黑猩猩", hi: "चिंपांज़ी", fr: "Chimpanzé" } },
-    { rank: 3, imgBase: "3", sci: "Pan paniscus", score: "85%", groupKey: "great_ape", tab: "main", journal: "Nature (2025)",
-      names: { en: "Bonobo", es: "Bonobo", pt: "Bonobo", ru: "Бонобо", it: "Bonobo", zh: "倭黑猩猩", hi: "बोनोबो", fr: "Bonobo" } },
-    { rank: 4, imgBase: "4", sci: "Pongo abelii / pygmaeus", score: "81.5%", groupKey: "great_ape", tab: "main", journal: "Nature (2025)",
-      names: { en: "Orangutan", es: "Orangután", pt: "Orangotango", ru: "Орангутан", it: "Orango", zh: "红毛猩猩", hi: "ओरंगुटान", fr: "Orang-outan" } },
-    { rank: 5, imgBase: "5", sci: "Gorilla gorilla", score: "75.75%", groupKey: "great_ape", tab: "main", journal: "Nature (2025)",
-      names: { en: "Gorilla", es: "Gorila", pt: "Gorila", ru: "Горилла", it: "Gorilla", zh: "大猩猩", hi: "गोरिल्ला", fr: "Gorille" } },
-    { rank: 6, imgBase: "6", sci: "Symphalangus syndactylus", score: "72.5%", groupKey: "lesser_ape", tab: "main", journal: "Nature (2025)",
-      names: { en: "Siamang", es: "Siamang", pt: "Siamang", ru: "Сиаманг", it: "Siamango", zh: "合趾猿", hi: "सियामांग", fr: "Siamang" } },
-    { rank: 7, imgBase: "7", sci: "Macaca mulatta", score: "70%", groupKey: "ow_monkey", tab: "main", journal: "T2T-MMU8v2.0 (2025)",
-      names: { en: "Rhesus Macaque", es: "Macaco Rhesus", pt: "Macaco-rhesus", ru: "Макак-резус", it: "Macaco rhesus", zh: "恒河猴", hi: "रीसस मकाक", fr: "Macaque rhésus" } },
-    { rank: 8, imgBase: "8", sci: "Callithrix jacchus", score: "~62.5%", groupKey: "nw_monkey", tab: "main", journal: "Cell (2026)",
-      names: { en: "Common Marmoset", es: "Tití Común", pt: "Sagui-de-tufos-brancos", ru: "Обыкновенная игрунка", it: "Uistitì dai pennacchi bianchi", zh: "普通狨", hi: "कॉमन मार्मोसेट", fr: "Ouistiti à pinceaux blancs" } },
-    { rank: 9, imgBase: "9", sci: "Equus caballus", score: "~50.5%", groupKey: "perissodactyl", tab: "main", journal: "T2T Reference",
-      names: { en: "Horse", es: "Caballo", pt: "Cavalo", ru: "Лошадь", it: "Cavallo", zh: "马", hi: "घोड़ा", fr: "Cheval" } },
-    { rank: 10, imgBase: "10", sci: "Equus asinus", score: "~50.5%", groupKey: "perissodactyl", tab: "main", journal: "Cell Genomics (2026)",
-      names: { en: "Donkey", es: "Burro", pt: "Burro", ru: "Осёл", it: "Asino", zh: "驴", hi: "गधा", fr: "Âne" } },
-    { rank: 11, imgBase: "11", sci: "Equus kiang", score: "~50.5%", groupKey: "perissodactyl", tab: "main", journal: "Scientific Data (2026)",
-      names: { en: "Kiang (Tibetan Wild Ass)", es: "Kiang", pt: "Kiang", ru: "Кианг", it: "Kiang", zh: "藏野驴", hi: "कियांग (तिब्बती जंगली गधा)", fr: "Kiang" } },
-    { rank: 12, imgBase: "12", sci: "Sus scrofa", score: "~50%", groupKey: "artiodactyl", tab: "main", journal: "T2T Reference",
-      names: { en: "Pig", es: "Cerdo", pt: "Porco", ru: "Свинья", it: "Maiale", zh: "猪", hi: "सूअर", fr: "Cochon" } },
-    { rank: 13, imgBase: "13", sci: "Capra hircus", score: "~50%", groupKey: "artiodactyl", tab: "main", journal: "T2T Reference",
-      names: { en: "Goat", es: "Cabra", pt: "Cabra", ru: "Коза", it: "Capra", zh: "山羊", hi: "बकरी", fr: "Chèvre" } },
-    { rank: 14, imgBase: "14", sci: "Giraffa camelopardalis", score: "~50%", groupKey: "artiodactyl", tab: "main", journal: "Cell Genomics (2026)",
-      names: { en: "Giraffe", es: "Jirafa", pt: "Girafa", ru: "Жираф", it: "Giraffa", zh: "长颈鹿", hi: "जिराफ़", fr: "Girafe" } },
-    { rank: 15, imgBase: "15", sci: "Panthera tigris sumatrae", score: "~50%", groupKey: "carnivore", tab: "main", journal: "BMC Genomics (2026)",
-      names: { en: "Sumatran Tiger", es: "Tigre de Sumatra", pt: "Tigre-de-sumatra", ru: "Суматранский тигр", it: "Tigre di Sumatra", zh: "苏门答腊虎", hi: "सुमात्रा बाघ", fr: "Tigre de Sumatra" } },
-    { rank: 16, imgBase: "16", sci: "Phoca largha", score: "~50%", groupKey: "carnivore", tab: "main", journal: "Scientific Data (2026)",
-      names: { en: "Spotted Seal", es: "Foca Manchada", pt: "Foca-pintada", ru: "Ларга (пятнистый тюлень)", it: "Foca maculata", zh: "斑海豹", hi: "चित्तीदार सील", fr: "Phoque tacheté" } },
-    { rank: 17, imgBase: "17", sci: "Neophocaena asiaeorientalis", score: "~50%", groupKey: "cetacean", tab: "main", journal: "GigaScience",
-      names: { en: "Yangtze Finless Porpoise", es: "Marsopa Lisa del Yangtsé", pt: "Toninha-sem-barbatana-do-Yangtzé", ru: "Восточноазиатская морская свинья", it: "Focena dello Yangtze", zh: "长江江豚", hi: "यांग्त्ज़ी फिनलेस पोर्पोइज़", fr: "Marsouin aptère du Yangtsé" } },
-    { rank: 18, imgBase: "18", sci: "Spermophilus spp.", score: "~40%", groupKey: "rodent", tab: "main", journal: "T2T Reference (2026)",
-      names: { en: "Ground Squirrel", es: "Ardilla de Tierra", pt: "Esquilo-terrestre", ru: "Суслик", it: "Scoiattolo di terra", zh: "黄鼠", hi: "ग्राउंड गिलहरी", fr: "Écureuil terrestre" } },
-    { rank: 19, imgBase: "19", sci: "Mus musculus", score: "~37.5%", groupKey: "rodent", tab: "main", journal: "Science / Nat. Genetics (2025)",
-      names: { en: "Mouse", es: "Ratón", pt: "Camundongo", ru: "Домовая мышь", it: "Topo", zh: "小鼠", hi: "चूहा (माउस)", fr: "Souris" } },
-    { rank: 20, imgBase: "20", sci: "Rattus norvegicus", score: "~37.5%", groupKey: "rodent", tab: "main", journal: "Cell Genomics (2026)",
-      names: { en: "Rat", es: "Rata", pt: "Rato", ru: "Серая крыса", it: "Ratto", zh: "大鼠", hi: "चूहा (रैट)", fr: "Rat" } },
-    { rank: 21, imgBase: "21", sci: "Gallus gallus", score: "~18.5%", groupKey: "bird", tab: "main", journal: "T2T Reference",
-      names: { en: "Chicken", es: "Pollo", pt: "Galinha", ru: "Курица", it: "Pollo", zh: "鸡", hi: "मुर्गी", fr: "Poule" } },
-    { rank: 22, imgBase: "22", sci: "Taeniopygia guttata", score: "~17.5%", groupKey: "bird", tab: "main", journal: "VGP / Cell (2026)",
-      names: { en: "Zebra Finch", es: "Pinzón Cebra", pt: "Mandarim", ru: "Зебровая амадина", it: "Diamante mandarino", zh: "斑胸草雀", hi: "ज़ेबरा फिंच", fr: "Diamant mandarin" } },
-    { rank: 23, imgBase: "23", sci: "Plestiodon fasciatus", score: "~13.5%", groupKey: "reptile", tab: "main", journal: "T2T Reference (2026)",
-      names: { en: "Five-lined Skink", es: "Eslizón de Cinco Líneas", pt: "Escinco-de-cinco-linhas", ru: "Пятиполосый сцинк", it: "Scinco dalle cinque strie", zh: "五线石龙子", hi: "पाँच-धारीदार स्किंक", fr: "Scinque pentaligne" } },
+    function getCommonName(item) {
+      if (item.names && typeof item.names === 'object') {
+        return item.names[currentLang] || item.names.en || item.sci;
+      }
+      return item.name || item.sci;
+    }
 
-    { rank: 24, imgBase: "24", sci: "Cyprinus carpio", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "GigaScience (2025)",
-      names: { en: "Koi Carp", es: "Carpa Koi", pt: "Carpa Koi", ru: "Карп кои", it: "Carpa Koi", zh: "锦鲤", hi: "कोई कार्प", fr: "Carpe koï" } },
-    { rank: 25, imgBase: "25", sci: "Salmo salar", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "The Innovation Life (2026)",
-      names: { en: "Atlantic Salmon", es: "Salmón del Atlántico", pt: "Salmão-do-atlântico", ru: "Атлантический лосось", it: "Salmone atlantico", zh: "大西洋鲑", hi: "अटलांटिक सैल्मन", fr: "Saumon atlantique" } },
-    { rank: 26, imgBase: "26", sci: "Amphiprion frenatus", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2025)",
-      names: { en: "Tomato Clownfish", es: "Pez Payaso Tomate", pt: "Peixe-palhaço-tomate", ru: "Томатный клоун", it: "Pesce pagliaccio pomodoro", zh: "白条双锯鱼", hi: "टमाटर क्लाउनफ़िश", fr: "Poisson-clown tomate" } },
-    { rank: 27, imgBase: "27", sci: "Pristella maxillaris", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2025)",
-      names: { en: "X-ray Tetra", es: "Tetra Rayos X", pt: "Tetra-raio-x", ru: "Пристелла", it: "Tetra raggi X", zh: "窗灯鱼", hi: "एक्स-रे टेट्रा", fr: "Tétra rayon X" } },
-    { rank: 28, imgBase: "28", sci: "Cheilinus undulatus", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2025)",
-      names: { en: "Humphead Wrasse", es: "Pez Napoleón", pt: "Bodião-napoleão", ru: "Рыба-наполеон", it: "Pesce Napoleone", zh: "苏眉鱼（波纹唇鱼）", hi: "नेपोलियन मछली", fr: "Napoléon (poisson)" } },
-    { rank: 29, imgBase: "29", sci: "Siniperca roulei", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "GigaScience (2025)",
-      names: { en: "Chinese Mandarin Fish", es: "Pez Mandarín", pt: "Peixe-mandarim-chinês", ru: "Китайский окунь", it: "Pesce mandarino cinese", zh: "长体鳜", hi: "चीनी मंदारिन मछली", fr: "Perche chinoise" } },
-    { rank: 30, imgBase: "30", sci: "Sparus aurata", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (Dec. 2026)",
-      names: { en: "Gilthead Seabream", es: "Dorada", pt: "Dourada", ru: "Золотистый спар (дорадо)", it: "Orata", zh: "金头鲷", hi: "गिल्टहेड सीब्रीम", fr: "Dorade royale" } },
-    { rank: 31, imgBase: "31", sci: "Pangasianodon hypophthalmus", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2025)",
-      names: { en: "Striped Catfish", es: "Bagre Rayado", pt: "Panga", ru: "Пангасиус", it: "Pangasio", zh: "低眼巨鲶", hi: "धारीदार कैटफ़िश", fr: "Panga" } },
-    { rank: 32, imgBase: "32", sci: "Crenicichla tuca", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Genome Biol. Evol. (2026)",
-      names: { en: "Lobed-lip Iguazu Pike Cichlid", es: "Joana Labiada del Iguazú", pt: "Joana-guensa-do-Iguaçu", ru: "Щучья цихлида Игуасу", it: "Ciclide luccio dell'Iguazú", zh: "伊瓜苏矛丽鱼", hi: "इगुआज़ू पाइक सिक्लिड", fr: "Cichlidé brochet d'Iguazú" } },
-    { rank: 33, imgBase: "33", sci: "Tetraodon nigroviridis", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "The Innovation Life (2026)",
-      names: { en: "Green Spotted Puffer", es: "Pez Globo Verde Moteado", pt: "Baiacu-verde-pintado", ru: "Зелёный тетраодон", it: "Pesce palla verde maculato", zh: "暗绿东方鲀", hi: "हरा चित्तीदार पफ़र", fr: "Tétraodon nain vert" } },
-    { rank: 34, imgBase: "34", sci: "Lates calcarifer", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data",
-      names: { en: "Barramundi / Asian Seabass", es: "Barramundi / Róbalo Asiático", pt: "Barramundi", ru: "Баррамунди", it: "Barramundi", zh: "尖吻鲈", hi: "बारामुंडी", fr: "Barramundi" } },
-    { rank: 35, imgBase: "35", sci: "Premnas biaculeatus", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2026)",
-      names: { en: "Maroon Clownfish", es: "Pez Payaso Marrón", pt: "Peixe-palhaço-marrom", ru: "Клоун-мароон", it: "Pesce pagliaccio marrone", zh: "透红小丑鱼", hi: "मैरून क्लाउनफ़िश", fr: "Poisson-clown à joues épineuses" } },
-    { rank: 36, imgBase: "36", sci: "Lutjanus argentimaculatus", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2026)",
-      names: { en: "Mangrove Red Snapper", es: "Pargo Rojo de Manglar", pt: "Cioba-do-mangue", ru: "Мангровый красный луциан", it: "Lutiano delle mangrovie", zh: "紫红笛鲷", hi: "मैंग्रोव रेड स्नैपर", fr: "Vivaneau des mangroves" } },
-    { rank: 37, imgBase: "37", sci: "Trachinotus ovatus", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2026)",
-      names: { en: "Golden Pompano", es: "Pámpano Dorado", pt: "Pampo-dourado", ru: "Золотой помпано", it: "Pampano dorato", zh: "卵形鲳鲹", hi: "गोल्डन पोम्पानो", fr: "Pompaneau" } },
-    { rank: 38, imgBase: "38", sci: "Monopterus albus", score: "~7.5%", groupKey: "fish", tab: "legacy", journal: "Scientific Data (2026)",
-      names: { en: "Asian Swamp Eel", es: "Anguila de Pantano Asiática", pt: "Muçum-asiático", ru: "Азиатский болотный угорь", it: "Anguilla delle paludi asiatica", zh: "黄鳝", hi: "एशियाई दलदली ईल", fr: "Anguille des marais asiatique" } },
+    function getGroupLabel(groupKey) {
+      if (typeof groupTranslations !== 'undefined' && groupTranslations[groupKey]) {
+        return groupTranslations[groupKey][currentLang] || groupKey;
+      }
+      if (localGroupMap[groupKey]) {
+        return localGroupMap[groupKey][currentLang] || groupKey;
+      }
+      return groupKey || "";
+    }
 
-    { rank: "UPCOMING", imgBase: "lemur", sci: "Cheirogaleus medius (FatTail1)", score: "~55% (Est.)", groupKey: "strepsirrhine", tab: "pending", pendingType: "lemur",
-      names: { en: "Fat-tailed Dwarf Lemur", es: "Lémur Enano de Cola Gorda", pt: "Lêmure-anão-de-cauda-gorda", ru: "Толстохвостый карликовый лемур", it: "Chirogaleo medio", zh: "肥尾鼠狐猴", hi: "मोटी पूँछ वाला बौना लीमर", fr: "Chirogale moyen" } },
-    { rank: "PENDING", imgBase: "vaca", sci: "Bos taurus (T2T-cattle1.0-SAAS)", score: "~50% (Est.)", groupKey: "artiodactyl", tab: "pending", pendingType: "other",
-      names: { en: "Holstein Cattle", es: "Vaca Holstein", pt: "Vaca Holandesa", ru: "Голштинская корова", it: "Vacca Frisona", zh: "荷斯坦牛", hi: "होल्स्टीन गाय", fr: "Vache Holstein" } },
-    { rank: "PENDING", imgBase: "camello", sci: "Camelus bactrianus", score: "~50% (Est.)", groupKey: "artiodactyl", tab: "pending", pendingType: "other",
-      names: { en: "Bactrian Camel", es: "Camello Bactriano", pt: "Camelo-bactriano", ru: "Двугорбый верблюд", it: "Cammello battriano", zh: "双峰驼", hi: "बैक्ट्रियन ऊँट", fr: "Chameau de Bactriane" } }
-  ];
+    function getSpeciesBio(item) {
+      if (typeof speciesInfo !== 'undefined' && speciesInfo[item.imgKey]) {
+        const entry = speciesInfo[item.imgKey];
+        return entry[currentLang] || entry.en || "";
+      }
+      if (item.info && typeof item.info === 'object') {
+        return item.info[currentLang] || item.info.en || "";
+      }
+      return "";
+    }
 
-  let currentTab = 'main';
-  let currentLang = localStorage.getItem('genomelist_lang') || 'en';
-  if (!uiStrings[currentLang]) currentLang = 'en';
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
 
-  const imgExtensions = ['jpg', 'png', 'webp', 'jpeg'];
+    function applyTheme() {
+      document.body.classList.toggle('dark', isDark);
+      const t = getUI();
+      document.getElementById('themeBtn').textContent = isDark ? t.light.replace(/^☀️\s*/, '') : t.dark.replace(/^🌙\s*/, '');
+    }
 
-  function loadSmartImage(imgEl, baseName, onFail) {
-    let idx = 0;
-    function tryNext() {
-      if (idx >= imgExtensions.length) {
-        onFail();
+    function updateUITexts() {
+      const t = getUI();
+      document.getElementById('verifiedBadge').textContent = verifiedBadges[currentLang] || "48 Verified";
+      document.getElementById('subtitleText').textContent = t.subtitle;
+      document.getElementById('tabMainBtn').textContent = t.tabMain;
+      document.getElementById('tabLegacyBtn').textContent = t.tabLegacy;
+      document.getElementById('tabPendingBtn').textContent = t.tabPending;
+      document.getElementById('searchInput').placeholder = shortPlaceholders[currentLang] || "Search species or scientific name...";
+      document.getElementById('searchAllLabel').textContent = searchAllLabels[currentLang] || "Search all tabs";
+      document.getElementById('submitBtn').textContent = t.submitBtn;
+      applyTheme();
+
+      const bannerEl = document.getElementById('bannerText');
+      if (currentTab === 'main') bannerEl.innerHTML = t.bannerMain;
+      else if (currentTab === 'legacy') bannerEl.innerHTML = t.bannerLegacy;
+      else bannerEl.innerHTML = t.bannerPending;
+    }
+
+    function buildImgElement(imgKey, altText) {
+      const img = document.createElement('img');
+      img.alt = altText;
+      const exts = ['jpg', 'png', 'webp', 'jpeg'];
+      let idx = 0;
+      img.src = `img/${imgKey}.${exts[idx]}`;
+      img.onerror = function() {
+        idx++;
+        if (idx < exts.length) {
+          img.src = `img/${imgKey}.${exts[idx]}`;
+        } else {
+          const parent = img.parentElement;
+          if (parent) {
+            parent.innerHTML = `<span class="thumb-fallback">${altText.slice(0, 2).toUpperCase()}</span>`;
+          }
+        }
+      };
+      return img;
+    }
+
+    function openModal(item) {
+      const t = getUI();
+      const common = getCommonName(item);
+      document.getElementById('modalTitle').textContent = common;
+      document.getElementById('lblSci').textContent = t.modalSci;
+      document.getElementById('modalSci').textContent = item.sci;
+      document.getElementById('lblRank').textContent = rankLabels[currentLang] || "Rank";
+      document.getElementById('modalRank').textContent = item.rank ? `#${item.rank}` : "Pending";
+      document.getElementById('lblGroup').textContent = t.modalGroup;
+      document.getElementById('modalGroup').textContent = getGroupLabel(item.group);
+      document.getElementById('lblSim').textContent = t.modalSim;
+      document.getElementById('modalSim').textContent = item.sim || "—";
+
+      const rowSize = document.getElementById('rowSize');
+      if (item.size || item.chr) {
+        rowSize.style.display = 'flex';
+        document.getElementById('lblSize').textContent = t.modalSize;
+        document.getElementById('modalSize').textContent = [item.size, item.chr].filter(Boolean).join(" • ");
+      } else {
+        rowSize.style.display = 'none';
+      }
+
+      document.getElementById('lblJournal').textContent = t.modalJournal;
+      document.getElementById('modalJournal').textContent = item.journal || "—";
+      document.getElementById('lblStatus').textContent = t.modalStatus;
+      document.getElementById('modalStatus').textContent = item.tab === 'pending' ? t.statusPending : t.statusVerified;
+
+      const bioText = getSpeciesBio(item);
+      const infoBox = document.getElementById('modalInfoBox');
+      if (bioText) {
+        infoBox.style.display = 'block';
+        document.getElementById('lblInfoTitle').textContent = t.modalInfoTitle;
+        document.getElementById('modalInfoText').textContent = bioText;
+      } else {
+        infoBox.style.display = 'none';
+      }
+
+      const imgBox = document.getElementById('modalImgBox');
+      const closeBtn = document.getElementById('modalCloseBtn');
+      imgBox.innerHTML = '';
+      imgBox.appendChild(closeBtn);
+      imgBox.appendChild(buildImgElement(item.imgKey, common));
+
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function renderList() {
+      const data = getData();
+      const t = getUI();
+      const query = normalizeText(document.getElementById('searchInput').value.trim());
+      const searchAll = document.getElementById('searchAllCheck').checked;
+      const listEl = document.getElementById('speciesList');
+      listEl.innerHTML = '';
+
+      const filtered = data.filter(item => {
+        if (!query) {
+          return item.tab === currentTab;
+        }
+        if (!searchAll && item.tab !== currentTab) {
+          return false;
+        }
+        const allNames = item.names ? Object.values(item.names).join(" ") : (item.name || "");
+        const haystack = normalizeText(`${allNames} ${item.sci} ${item.group} ${getGroupLabel(item.group)} ${item.rank || ""}`);
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-msg';
+        empty.textContent = t.noResults;
+        listEl.appendChild(empty);
         return;
       }
-      imgEl.src = 'img/' + baseName + '.' + imgExtensions[idx];
-      idx++;
-    }
-    imgEl.onerror = tryNext;
-    tryNext();
-  }
 
-  function normalizeText(str) {
-    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  }
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.onclick = () => openModal(item);
 
-  function applyTheme(isDark) {
-    document.body.classList.toggle('dark', isDark);
-    const t = uiStrings[currentLang];
-    document.getElementById('themeBtn').textContent = isDark ? t.light : t.dark;
-  }
+        const rankEl = document.createElement('div');
+        rankEl.className = 'rank-num';
+        if (item.rank === 1) rankEl.classList.add('rank-1');
+        else if (item.rank === 2) rankEl.classList.add('rank-2');
+        else if (item.rank === 3) rankEl.classList.add('rank-3');
+        rankEl.textContent = item.rank ? `#${item.rank}` : '⏳';
 
-  function toggleTheme() {
-    const isDark = !document.body.classList.contains('dark');
-    localStorage.setItem('genomelist_dark', isDark ? '1' : '0');
-    applyTheme(isDark);
-  }
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'thumb-wrap';
+        const common = getCommonName(item);
+        thumbWrap.appendChild(buildImgElement(item.imgKey, common));
 
-  function changeLang(lang) {
-    currentLang = lang;
-    localStorage.setItem('genomelist_lang', lang);
-    document.documentElement.lang = lang;
-    updateUITexts();
-    const submitTexts = { en: "+ Submit Species", es: "+ Sugerir Especie", pt: "+ Sugerir Espécie", ru: "+ Предложить вид", it: "+ Suggerisci Specie", zh: "+ 提交物种", hi: "+ प्रजाति सुझाएं", fr: "+ Proposer une espèce" };
-    document.getElementById('submitBtn').textContent = submitTexts[lang] || "+ Submit Species";
-    renderList();
-  }
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'species-info';
 
-  function updateUITexts() {
-    const t = uiStrings[currentLang];
-    const isDark = document.body.classList.contains('dark');
-    document.getElementById('langSelect').value = currentLang;
-    document.getElementById('uiSubtitle').textContent = t.subtitle;
-    document.getElementById('uiCounter').textContent = t.counter;
-    document.getElementById('themeBtn').textContent = isDark ? t.light : t.dark;
-    document.getElementById('tabMain').textContent = t.tabMain;
-    document.getElementById('tabLegacy').textContent = t.tabLegacy;
-    document.getElementById('tabPending').textContent = t.tabPending;
-    document.getElementById('searchInput').placeholder = t.searchPlaceholder;
-    document.getElementById('uiGlobalLabel').textContent = t.globalLabel;
-    document.getElementById('lblRank').textContent = t.lblRank;
-    document.getElementById('lblScore').textContent = t.lblScore;
-    document.getElementById('lblGroup').textContent = t.lblGroup;
-    document.getElementById('lblStatus').textContent = t.lblStatus;
-    document.getElementById('uiCloseBtn').textContent = t.closeBtn;
+        const commonDiv = document.createElement('div');
+        commonDiv.className = 'species-common';
+        commonDiv.textContent = common;
 
-    const banner = document.getElementById('bannerText');
-    if (currentTab === 'main') banner.textContent = t.bannerMain;
-    if (currentTab === 'legacy') banner.textContent = t.bannerLegacy;
-    if (currentTab === 'pending') banner.textContent = t.bannerPending;
-  }
+        const sciDiv = document.createElement('div');
+        sciDiv.className = 'species-sci';
+        sciDiv.textContent = item.sci;
 
-  function setTab(tab, btn) {
-    currentTab = tab;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    updateUITexts();
-    renderList();
-  }
+        infoDiv.appendChild(commonDiv);
+        infoDiv.appendChild(sciDiv);
 
-  function getDisplayName(item) {
-    return item.names[currentLang] || item.names.en;
-  }
+        const simPill = document.createElement('div');
+        simPill.className = 'sim-pill';
+        simPill.textContent = item.sim || 'Pending';
 
-  function renderList() {
-    const query = normalizeText(document.getElementById('searchInput').value);
-    const isGlobal = document.getElementById('globalSearch').checked;
-    const container = document.getElementById('speciesList');
-    const t = uiStrings[currentLang];
-    container.innerHTML = '';
-
-    const filtered = speciesData.filter(item => {
-      const tabMatch = isGlobal ? true : (item.tab === currentTab);
-      if (!tabMatch) return false;
-      if (!query) return true;
-      const allNames = Object.values(item.names).map(normalizeText).join(' ');
-      const sciNorm = normalizeText(item.sci);
-      return allNames.includes(query) || sciNorm.includes(query);
-    });
-
-    if (filtered.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'empty-msg';
-      empty.textContent = t.noResults;
-      container.appendChild(empty);
-      return;
-    }
-
-    filtered.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.onclick = () => openModal(item);
-
-      const displayName = getDisplayName(item);
-      const isPending = typeof item.rank === 'string';
-      const rankClass = isPending ? 'rank pending-rank' : 'rank';
-      const rankText = isPending ? item.rank : '#' + item.rank;
-
-      let pillHtml = '';
-      if (isGlobal) {
-        const pillText = item.tab === 'main' ? t.pillMain : (item.tab === 'legacy' ? t.pillLegacy : t.pillPending);
-        pillHtml = '<span class="tab-pill">' + pillText + '</span>';
-      }
-
-      card.innerHTML =
-        '<div class="card-left">' +
-          '<div class="' + rankClass + '">' + rankText + '</div>' +
-          '<div class="thumb-wrap"></div>' +
-          '<div class="names">' +
-            '<h2>' + displayName + pillHtml + '</h2>' +
-            '<p>' + item.sci + '</p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="score">' + item.score + '</div>';
-
-      const thumbWrap = card.querySelector('.thumb-wrap');
-      const img = document.createElement('img');
-      img.alt = displayName;
-      loadSmartImage(img, item.imgBase, () => {
-        thumbWrap.innerHTML = '<span class="thumb-fallback">' + displayName.slice(0, 2).toUpperCase() + '</span>';
+        card.appendChild(rankEl);
+        card.appendChild(thumbWrap);
+        card.appendChild(infoDiv);
+        card.appendChild(simPill);
+        listEl.appendChild(card);
       });
-      thumbWrap.appendChild(img);
-
-      container.appendChild(card);
-    });
-  }
-
-  function openModal(item) {
-    const t = uiStrings[currentLang];
-    const displayName = getDisplayName(item);
-    document.getElementById('mName').textContent = displayName;
-    document.getElementById('mSci').textContent = item.sci;
-    document.getElementById('mRank').textContent = typeof item.rank === 'string' ? item.rank : '#' + item.rank;
-    document.getElementById('mScore').textContent = item.score;
-    document.getElementById('mGroup').textContent = groupLabels[item.groupKey][currentLang] || groupLabels[item.groupKey].en;
-
-    if (item.tab === 'pending') {
-      document.getElementById('mStatus').textContent = item.pendingType === 'lemur' ? t.pendingLemur : t.pendingPreprint;
-    } else {
-      document.getElementById('mStatus').textContent = t.verifiedJournal + ' (' + item.journal + ')';
     }
 
-    const box = document.getElementById('modalImgBox');
-    box.innerHTML = '';
-    const bigImg = document.createElement('img');
-    bigImg.alt = displayName;
-    loadSmartImage(bigImg, item.imgBase, () => {
-      box.innerHTML = '<span class="thumb-fallback" style="font-size:2rem;">' + displayName.slice(0, 2).toUpperCase() + '</span>';
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        updateUITexts();
+        renderList();
+      });
     });
-    box.appendChild(bigImg);
 
-    document.getElementById('modalBackdrop').style.display = 'flex';
-  }
+    document.getElementById('langSelect').value = currentLang;
+    document.getElementById('langSelect').addEventListener('change', e => {
+      currentLang = e.target.value;
+      localStorage.setItem('genomelist_lang', currentLang);
+      document.documentElement.lang = currentLang;
+      updateUITexts();
+      renderList();
+    });
 
-  function closeModal(e) {
-    if (e.target.id === 'modalBackdrop') {
-      document.getElementById('modalBackdrop').style.display = 'none';
-    }
-  }
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      isDark = !isDark;
+      localStorage.setItem('genomelist_theme', isDark ? 'dark' : 'light');
+      applyTheme();
+    });
 
-  const savedDark = localStorage.getItem('genomelist_dark') === '1';
-  applyTheme(savedDark);
-  updateUITexts();
-  renderList();
-</script>
+    document.getElementById('searchInput').addEventListener('input', renderList);
+    document.getElementById('searchAllCheck').addEventListener('change', renderList);
+
+    document.getElementById('modalCloseBtn').addEventListener('click', () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    });
+
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+    });
+
+    updateUITexts();
+    renderList();
+  </script>
 </body>
 </html>
